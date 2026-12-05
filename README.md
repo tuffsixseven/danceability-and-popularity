@@ -22,8 +22,11 @@ without adjustment.
 
 The original track file has **114,000 rows**. We focus on the five labels
 pop, rock, hip-hop, electronic, and classical, which offer contrasting
-musical contexts. The supplied labels may overlap and do not define a
-song's identity perfectly. After selecting 5,000 rows and removing repeated
+musical contexts. We keep the five supplied labels separate rather than
+combining related labels such as rock and punk-rock or pop and power-pop;
+the latter two labels are outside our selection. The supplied labels may
+overlap and do not define a song's identity perfectly. After selecting
+5,000 rows and removing repeated
 track IDs, the working dataset has **4,799 tracks**. This is a curated
 dataset with 1,000 source rows per genre, not a random sample of every
 Spotify track.
@@ -126,29 +129,33 @@ field; a non-significant result does **not** prove independence.
 <iframe title="Energy when tempo is missing or observed" src="assets/missing-tempo.html" height="560" loading="lazy"></iframe>
 
 Mean energy is approximately 0.462 when tempo is missing and 0.604 when it
-is observed. A plausible **MAR** explanation is that measured audio
-features help explain whether tempo is recorded. Tempo could also be
+is observed. Our tentative working explanation is **MAR**: measured audio
+features may help explain whether tempo is recorded. Tempo could also be
 **NMAR** if its own unobserved value affects whether it can be detected.
 Information about the audio extraction process and recording conditions
 could help explain that mechanism.
 
-The follower field may be MAR if observed artist or genre characteristics
-affect matching; it could be NMAR if an artist's unobserved follower count
+Our tentative working explanation for the joined follower field is MAR if
+observed artist or genre characteristics affect matching; it could be NMAR
+if an artist's unobserved follower count
 affects whether that artist appears in the source. Name ambiguity and the
 matching process also contribute to its missingness. These tests cannot
 distinguish MAR from NMAR on their own.
 
 The complete original tracks file has one missing artist name, album name,
 and track name, all on the same track outside our selected genres. Separate
-permutation tests against danceability yielded p = 0.703 for each. A
-single shared collection error is a possible MCAR explanation, but one
-missing row cannot establish the mechanism.
+permutation tests against danceability yielded p = 0.703 for each. We
+tentatively consider MCAR for these three fields if a shared collection
+error caused the omissions, but one missing row cannot establish the
+mechanism.
 
 The original artist file has three missing names and eleven missing
 follower counts. Tests against artist-level popularity yielded p = 0.674
-and p = 0.736, respectively. Collection omissions could be MCAR, while
-other observed or unobserved characteristics may be relevant; the small
-numbers of missing records prevent a confident classification.
+and p = 0.736, respectively. We tentatively consider MCAR for each field if
+collection omissions occurred independently of artist characteristics.
+Other observed or unobserved characteristics may be relevant; the small
+numbers of missing records prevent a confident classification. A
+non-significant test alone does not establish MCAR.
 
 ## Hypothesis Testing
 
@@ -214,6 +221,18 @@ intensity and acoustic character. An energetic, danceable track might fit a
 different listening context than a danceable but quiet track; acousticness
 might also change how danceability relates to audience preferences. These
 are reasons to test the features, not claims that they cause popularity.
+
+The original features have the following motivations at the chosen
+prediction time:
+
+| Features | Why consider them? |
+|:---|:---|
+| Genre | Different musical audiences may have different popularity patterns. |
+| Danceability and energy | Rhythm and intensity can describe the listening context. |
+| Acousticness and instrumentalness | Production style and the presence of vocals may relate to audience preferences. |
+| Valence | A track's musical mood may relate to listening preferences. |
+| Duration | Track length can affect the contexts in which people listen. |
+| Explicit flag | Content restrictions may change which audiences hear a track. |
 
 We searched maximum tree depth (8 or 14) and minimum leaf size (3 or 10)
 using three-fold cross-validation on the training set. The selected values
