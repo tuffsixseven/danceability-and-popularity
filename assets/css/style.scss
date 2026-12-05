@@ -3,20 +3,86 @@
 
 @import "{{ site.theme }}";
 
+body {
+  background: #fff;
+  color: #202124;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
 .page-header {
-  background-color: #182d45;
-  background-image: linear-gradient(120deg, #142b47, #145a61);
+  background: #fff;
+  border-bottom: 1px solid #dadce0;
+  color: #202124;
+  padding: 2.75rem 1.5rem;
+}
+
+.project-name {
+  color: #202124;
+  font-size: 2.35rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.project-tagline {
+  color: #5f6368;
+  font-size: 1.05rem;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.page-header .btn {
+  background: #fff;
+  border: 1px solid #dadce0;
+  border-radius: 999px;
+  color: #1a73e8;
+  padding: 0.6rem 1.1rem;
+}
+
+.page-header .btn:hover {
+  background: #f1f5fd;
+  color: #174ea6;
 }
 
 .main-content {
-  max-width: 64rem;
+  color: #3c4043;
+  max-width: 58rem;
   font-size: 1rem;
-  line-height: 1.65;
+  line-height: 1.7;
+}
+
+.main-content a {
+  color: #1a73e8;
+}
+
+.main-content a:hover {
+  color: #174ea6;
 }
 
 .main-content h2 {
-  color: #174b58;
-  margin-top: 2.5rem;
+  border-bottom: 1px solid #e8eaed;
+  color: #202124;
+  font-size: 1.45rem;
+  font-weight: 500;
+  margin-top: 3rem;
+  padding-bottom: 0.5rem;
+}
+
+.main-content h3 {
+  color: #3c4043;
+  font-weight: 500;
+}
+
+.main-content table {
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+}
+
+.main-content th,
+.main-content td {
+  border-color: #e8eaed;
+  padding: 0.65rem 0.85rem;
 }
 
 .main-content > h1:first-child {
@@ -26,5 +92,17 @@
 .main-content iframe {
   width: 100%;
   max-width: 100%;
-  border: 0;
+  border: 1px solid #e8eaed;
+  border-radius: 8px;
+  background: #fff;
+}
+
+@media (max-width: 42em) {
+  .page-header {
+    padding: 2rem 1rem;
+  }
+
+  .project-name {
+    font-size: 1.8rem;
+  }
 }
