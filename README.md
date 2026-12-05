@@ -1,1 +1,248 @@
-# danceability-and-popularity
+# Proudman's Final Project: Does the Beat Predict the Buzz?
+
+**By Proudman** · A DSC 80 data science project
+
+We examined whether more danceable tracks tend to have higher popularity
+scores **within the same genre**. In this sample, the overall test did not
+provide evidence of a positive relationship, and the patterns differed
+considerably across genres.
+
+The analysis uses the course's [Spotify Music Tracks
+dataset](https://dsc80.com/proj04/project4-music/). Interactive figures can
+be explored by hovering over them.
+
+## Introduction
+
+Spotify describes danceability as a score from 0 to 1 based on attributes
+such as tempo, rhythm stability, and beat strength. Its popularity score
+ranges from 0 to 100 and reflects plays and recency. If danceability and
+popularity are related, that relationship may depend on the musical
+context, so we compare songs within genre rather than combining all genres
+without adjustment.
+
+The original track file has **114,000 rows**. We focus on the five labels
+pop, rock, hip-hop, electronic, and classical, which offer contrasting
+musical contexts. The supplied labels may overlap and do not define a
+song's identity perfectly. After selecting 5,000 rows and removing repeated
+track IDs, the working dataset has **4,799 tracks**. This is a curated
+dataset with 1,000 source rows per genre, not a random sample of every
+Spotify track.
+
+The important fields are:
+
+| Field | Meaning |
+|:---|:---|
+| track_id, track_name | Track identifier and name |
+| track_genre | Genre label in the course data |
+| danceability | Spotify's 0–1 danceability score |
+| popularity | Spotify's 0–100 popularity score |
+| energy | A 0–1 measure of perceived intensity |
+| tempo, duration_ms | Estimated tempo and track duration |
+| artists, artist_followers | Artist names and a matched follower count |
+
+## Data Cleaning and Exploratory Data Analysis
+
+We retained the five selected genres and kept the first source row for each
+track ID, removing 201 repeated rows. When a track appeared under multiple
+selected labels, source order determined the retained label; that choice can
+affect comparisons. We kept zero popularity scores as reported values:
+approximately 29.7% of the cleaned tracks have a score of zero.
+
+To inspect artist data, we matched the first listed artist's name to the
+artist file only when that name was unique there. We retained unmatched
+tracks; 300 follower counts are missing after the join, either because a
+match was unavailable or because the source count was missing. A unique
+name can still refer to the wrong artist, and additional collaborators are
+not represented. We did not use followers in the model because their
+measurement time is unclear. Tempo was also left missing where it was not
+recorded.
+
+The first five cleaned rows are:
+
+| Genre | Track | Danceability | Popularity | Tempo |
+|:---|:---|---:|---:|---:|
+| classical | Zara Zara | 0.643 | 58 | missing |
+| classical | Kajra Re | 0.484 | 59 | missing |
+| classical | Zara Zara - Lofi | 0.608 | 54 | 140.109 |
+| classical | Vaseegara | 0.695 | 68 | missing |
+| classical | Zara Zara - LoFi Chill | 0.583 | 59 | 118.226 |
+
+### Danceability distributions
+
+<iframe title="Danceability distributions by genre" src="assets/danceability.html" height="560" loading="lazy"></iframe>
+
+The distributions differ across genre labels. Hip-hop tracks have a
+higher average danceability than classical tracks in this sample, which is
+one reason to compare tracks within genres.
+
+### Danceability and popularity
+
+<iframe title="Danceability and popularity within each genre" src="assets/within-genre.html" height="720" loading="lazy"></iframe>
+
+The relationship is not uniform: the hip-hop panel tends downward while the
+classical panel tends upward. The scatter also shows substantial variation
+in popularity at similar danceability levels.
+
+<iframe title="Mean popularity by danceability quartile and genre" src="assets/quartiles.html" height="560" loading="lazy"></iframe>
+
+Each line groups tracks into four danceability quartiles **within that
+genre**. Hip-hop's mean popularity falls from about 52.8 in its lowest
+quartile to 27.3 in its highest; this is a descriptive association.
+
+### Grouped summary
+
+| Genre | Tracks | Mean danceability | Mean popularity | Correlation |
+|:---|---:|---:|---:|---:|
+| classical | 933 | 0.382 | 13.52 | 0.212 |
+| electronic | 1,000 | 0.653 | 44.33 | 0.034 |
+| hip-hop | 990 | 0.736 | 38.05 | -0.276 |
+| pop | 888 | 0.620 | 45.19 | -0.041 |
+| rock | 988 | 0.543 | 18.45 | 0.064 |
+
+The correlations summarize direction and linear strength within each label.
+They range from positive for classical to negative for hip-hop; near-zero
+values do not rule out nonlinear relationships.
+
+## Assessment of Missingness
+
+Among the 4,799 selected tracks, tempo is missing for **1,002** and the
+matched artist follower count for **300**. For each field, we performed
+permutation tests comparing the mean of another variable between rows where
+that field is missing and rows where it is observed. The statistic is the
+absolute difference in means; the significance level is 0.05. These
+comparisons were selected after initial exploration.
+
+| Missing field | Compared field | Absolute mean difference | Permutation p-value |
+|:---|:---|---:|---:|
+| Tempo | Energy | 0.142 | 0.0005 |
+| Tempo | Duration in milliseconds | 2,182 | 0.592 |
+| Artist followers | Energy | 0.044 | 0.0040 |
+| Artist followers | Duration in milliseconds | 4,610 | 0.491 |
+
+Both missingness indicators show evidence of an association with energy in
+this sample. We did not detect a difference in mean duration for either
+field; a non-significant result does **not** prove independence.
+
+<iframe title="Energy when tempo is missing or observed" src="assets/missing-tempo.html" height="560" loading="lazy"></iframe>
+
+Mean energy is approximately 0.462 when tempo is missing and 0.604 when it
+is observed. A plausible **MAR** explanation is that measured audio
+features help explain whether tempo is recorded. Tempo could also be
+**NMAR** if its own unobserved value affects whether it can be detected.
+Information about the audio extraction process and recording conditions
+could help explain that mechanism.
+
+The follower field may be MAR if observed artist or genre characteristics
+affect matching; it could be NMAR if an artist's unobserved follower count
+affects whether that artist appears in the source. Name ambiguity and the
+matching process also contribute to its missingness. These tests cannot
+distinguish MAR from NMAR on their own.
+
+The complete original tracks file has one missing artist name, album name,
+and track name, all on the same track outside our selected genres. Separate
+permutation tests against danceability yielded p = 0.703 for each. A
+single shared collection error is a possible MCAR explanation, but one
+missing row cannot establish the mechanism.
+
+The original artist file has three missing names and eleven missing
+follower counts. Tests against artist-level popularity yielded p = 0.674
+and p = 0.736, respectively. Collection omissions could be MCAR, while
+other observed or unobserved characteristics may be relevant; the small
+numbers of missing records prevent a confident classification.
+
+## Hypothesis Testing
+
+**Null hypothesis:** Within each genre, danceability and popularity are
+independent, so popularity values are exchangeable among tracks in that
+genre.
+
+**Alternative hypothesis:** After accounting for genre means, greater
+danceability is associated with greater popularity, producing a positive
+pooled within-genre slope.
+
+We centered both variables within each genre and used the pooled slope as
+the test statistic. We shuffled popularity scores **within** genres 3,000
+times and compared the simulated slopes with the observed slope. We chose
+a one-sided test because the research question asks whether popularity is
+higher, and used a 5% significance level.
+
+The observed slope was **-4.04 popularity points per 1.0 danceability**, or
+about **-0.40 points per 0.1**. The one-sided permutation **p-value was
+0.910**. We fail to reject the null in favor of a positive pooled
+association. This does not establish that there is no relationship in
+every genre: the separate descriptive slopes differ, and a pooled statistic
+can mask opposing patterns.
+
+<iframe title="Permutation distribution for the pooled within-genre slope" src="assets/hypothesis-test.html" height="500" loading="lazy"></iframe>
+
+The result is observational. Tracks by the same artist may not be
+independent, and the findings do not show that changing danceability causes
+a change in popularity.
+
+## Framing a Prediction Problem
+
+We use **regression** to predict the continuous popularity score for a
+track at a data snapshot. We assume the genre label, duration, explicit
+flag, and audio features are known at that moment while the score is
+withheld. This is a reconstruction of a contemporaneous score, not a
+forecast of future success.
+
+We evaluate using **root mean squared error (RMSE)** in popularity points.
+It penalizes larger errors more than mean absolute error, making large
+mistakes especially visible. The same genre-stratified holdout was used for
+both models: 3,599 tracks for training and 1,200 for testing. Repeated
+track IDs were removed before splitting, though songs by the same artist
+may appear in both sets.
+
+## Baseline Model
+
+The baseline is linear regression in a scikit-learn pipeline. Its two
+original features are **danceability** (one quantitative feature) and
+**genre** (one nominal feature, one-hot encoded). There are no ordinal
+features. Its held-out RMSE is **27.87 popularity points**.
+
+An error of that size is substantial on a 0–100 scale, so the baseline is a
+useful starting reference but leaves room for a more informative model.
+
+## Final Model
+
+The final pipeline uses a random forest and includes danceability, energy,
+acousticness, valence, instrumentalness, duration, the explicit flag, and
+genre. We also engineered **danceability × energy** and **danceability ×
+acousticness**: these represent combinations of rhythmic suitability with
+intensity and acoustic character. An energetic, danceable track might fit a
+different listening context than a danceable but quiet track; acousticness
+might also change how danceability relates to audience preferences. These
+are reasons to test the features, not claims that they cause popularity.
+
+We searched maximum tree depth (8 or 14) and minimum leaf size (3 or 10)
+using three-fold cross-validation on the training set. The selected values
+were **depth 14** and **minimum leaf size 3**. The final model was refit on
+all training data and achieved **23.23 RMSE** on the same holdout, an
+improvement of **4.64 points** from the baseline. This comparison supports
+an improvement for this split and sample; it does not guarantee the same
+gain for future tracks.
+
+## Fairness Analysis
+
+We compared the fixed final model's test errors for **pop** and **classical**
+tracks. The null hypothesis is that the paired errors are exchangeable
+between these groups; the alternative is that their RMSEs differ. We used
+the absolute difference in RMSE as the statistic, a 5% significance level,
+and 3,000 permutations of group labels while keeping predictions paired
+with their true values.
+
+Pop tracks had RMSE **25.55** (222 tracks), and classical tracks had RMSE
+**17.06** (233 tracks). The observed absolute difference was **8.50
+points**, with permutation **p = 0.0003**. Under the exchangeability
+assumption, we reject the null and find evidence that error differs between
+these two groups in this test set.
+
+Genre is a musical label rather than a demographic identity, and this one
+comparison does not establish broader social fairness. Differences in
+genre composition and score distributions can also affect the comparison.
+
+---
+
+**AI acknowledgment:** OpenAI ChatGPT assisted with analysis code and report
+drafting. The numerical findings above were computed from the course data.

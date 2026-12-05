@@ -1,0 +1,26 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+.page-header {
+  background-color: #182d45;
+  background-image: linear-gradient(120deg, #142b47, #145a61);
+}
+
+.main-content {
+  max-width: 64rem;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.main-content h2 {
+  color: #174b58;
+  margin-top: 2.5rem;
+}
+
+.main-content iframe {
+  width: 100%;
+  max-width: 100%;
+  border: 0;
+}
