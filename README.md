@@ -1,6 +1,6 @@
 # Proudman's Final Project: Does the Beat Predict the Buzz?
 
-**By Proudman** · A DSC 80 data science project
+**By Proudman Chen** · A DSC 80 data science project
 
 We examined whether more danceable tracks tend to have higher popularity
 scores **within the same genre**. In this sample, the overall test did not
