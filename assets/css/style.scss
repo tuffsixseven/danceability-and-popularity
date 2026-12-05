@@ -19,6 +19,10 @@
   margin-top: 2.5rem;
 }
 
+.main-content > h1:first-child {
+  display: none;
+}
+
 .main-content iframe {
   width: 100%;
   max-width: 100%;
