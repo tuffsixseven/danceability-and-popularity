@@ -260,3 +260,5 @@ these two groups in this test set.
 Genre is a musical label rather than a demographic identity, and this one
 comparison does not establish broader social fairness. Differences in
 genre composition and score distributions can also affect the comparison.
+The groups were chosen for an exploratory comparison after inspecting
+group errors, so the reported p-value does not account for that selection.
