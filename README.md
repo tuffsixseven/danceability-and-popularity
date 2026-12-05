@@ -2,6 +2,14 @@
 
 **By Proudman Chen** · A DSC 80 data science project
 
+**Jump to:** [Introduction](#introduction) ·
+[Exploration](#data-cleaning-and-exploratory-data-analysis) ·
+[Missingness](#assessment-of-missingness) ·
+[Hypothesis test](#hypothesis-testing) ·
+[Prediction](#framing-a-prediction-problem) ·
+[Baseline](#baseline-model) · [Final model](#final-model) ·
+[Fairness](#fairness-analysis)
+
 We examined whether more danceable tracks tend to have higher popularity
 scores **within the same genre**. In this sample, the overall test did not
 provide evidence of a positive relationship, and the patterns differed
