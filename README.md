@@ -241,8 +241,3 @@ these two groups in this test set.
 Genre is a musical label rather than a demographic identity, and this one
 comparison does not establish broader social fairness. Differences in
 genre composition and score distributions can also affect the comparison.
-
----
-
-**AI acknowledgment:** OpenAI ChatGPT assisted with analysis code and report
-drafting. The numerical findings above were computed from the course data.
