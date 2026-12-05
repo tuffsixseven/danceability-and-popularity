@@ -117,14 +117,16 @@ comparisons were selected after initial exploration.
 
 | Missing field | Compared field | Absolute mean difference | Permutation p-value |
 |:---|:---|---:|---:|
-| Tempo | Energy | 0.142 | 0.0005 |
-| Tempo | Duration in milliseconds | 2,182 | 0.592 |
-| Artist followers | Energy | 0.044 | 0.0040 |
-| Artist followers | Duration in milliseconds | 4,610 | 0.491 |
+| Tempo | Energy | 0.142 | 0 of 2,000 |
+| Tempo | Duration in milliseconds | 2,182 | 0.604 |
+| Artist followers | Energy | 0.044 | 0.0055 |
+| Artist followers | Duration in milliseconds | 4,610 | 0.4965 |
 
 Both missingness indicators show evidence of an association with energy in
 this sample. We did not detect a difference in mean duration for either
-field; a non-significant result does **not** prove independence.
+field; a non-significant result does **not** prove independence. For tempo
+and energy, none of the 2,000 shuffled differences was as extreme as the
+observed difference; this does not mean the true p-value is literally zero.
 
 <iframe title="Energy when tempo is missing or observed" src="assets/missing-tempo.html" height="560" loading="lazy"></iframe>
 
@@ -144,14 +146,14 @@ distinguish MAR from NMAR on their own.
 
 The complete original tracks file has one missing artist name, album name,
 and track name, all on the same track outside our selected genres. Separate
-permutation tests against danceability yielded p = 0.703 for each. We
+permutation tests against danceability yielded p = 0.709 for each. We
 tentatively consider MCAR for these three fields if a shared collection
 error caused the omissions, but one missing row cannot establish the
 mechanism.
 
 The original artist file has three missing names and eleven missing
-follower counts. Tests against artist-level popularity yielded p = 0.674
-and p = 0.736, respectively. We tentatively consider MCAR for each field if
+follower counts. Tests against artist-level popularity yielded p = 0.6805
+and p = 0.733, respectively. We tentatively consider MCAR for each field if
 collection omissions occurred independently of artist characteristics.
 Other observed or unobserved characteristics may be relevant; the small
 numbers of missing records prevent a confident classification. A
@@ -163,24 +165,26 @@ non-significant test alone does not establish MCAR.
 independent, so popularity values are exchangeable among tracks in that
 genre.
 
-**Alternative hypothesis:** After accounting for genre means, greater
-danceability is associated with greater popularity, producing a positive
-pooled within-genre slope.
+**Alternative hypothesis:** Tracks above their genre's median danceability
+have higher average popularity across the five genres.
 
-We centered both variables within each genre and used the pooled slope as
-the test statistic. We shuffled popularity scores **within** genres 3,000
-times and compared the simulated slopes with the observed slope. We chose
-a one-sided test because the research question asks whether popularity is
-higher, and used a 5% significance level.
+Within each genre, we split tracks into those above the median danceability
+and those at or below it. For each genre, we subtracted the lower group's
+mean popularity from the higher group's mean. Our test statistic is the
+average of these five differences, giving each genre equal weight.
 
-The observed slope was **-4.04 popularity points per 1.0 danceability**, or
-about **-0.40 points per 0.1**. The one-sided permutation **p-value was
-0.910**. We fail to reject the null in favor of a positive pooled
-association. This does not establish that there is no relationship in
-every genre: the separate descriptive slopes differ, and a pooled statistic
-can mask opposing patterns.
+We shuffled popularity scores **within** genres 3,000 times and compared
+the simulated differences with the observed difference. We chose a
+one-sided test because the question asks whether popularity is higher, and
+used a 5% significance level.
 
-<iframe title="Permutation distribution for the pooled within-genre slope" src="assets/hypothesis-test.html" height="500" loading="lazy"></iframe>
+The observed average difference was **-1.62 popularity points**, with a
+one-sided permutation **p-value of 0.975**. We fail to reject the null in
+favor of a positive average difference. This does not establish that there
+is no relationship in every genre: the individual differences vary, and an
+average can mask opposing patterns.
+
+<iframe title="Permutation distribution for the average within-genre difference" src="assets/hypothesis-test.html" height="500" loading="lazy"></iframe>
 
 The result is observational. Tracks by the same artist may not be
 independent, and the findings do not show that changing danceability causes
@@ -213,7 +217,7 @@ useful starting reference but leaves room for a more informative model.
 
 ## Final Model
 
-The final pipeline uses a random forest and includes danceability, energy,
+The final pipeline uses linear regression and includes danceability, energy,
 acousticness, valence, instrumentalness, duration, the explicit flag, and
 genre. We also engineered **danceability × energy** and **danceability ×
 acousticness**: these represent combinations of rhythmic suitability with
@@ -234,13 +238,12 @@ prediction time:
 | Duration | Track length can affect the contexts in which people listen. |
 | Explicit flag | Content restrictions may change which audiences hear a track. |
 
-We searched maximum tree depth (8 or 14) and minimum leaf size (3 or 10)
-using three-fold cross-validation on the training set. The selected values
-were **depth 14** and **minimum leaf size 3**. The final model was refit on
-all training data and achieved **23.23 RMSE** on the same holdout, an
-improvement of **4.64 points** from the baseline. This comparison supports
-an improvement for this split and sample; it does not guarantee the same
-gain for future tracks.
+We standardized the quantitative features and compared polynomial degrees
+1 and 2 using three-fold cross-validation on the training set. Degree **2**
+performed best. The final model was refit on all training data and achieved
+**27.27 RMSE** on the same holdout, an improvement of **0.60 points** from
+the baseline. This comparison supports an improvement for this split and
+sample; it does not guarantee the same gain for future tracks.
 
 ## Fairness Analysis
 
@@ -251,9 +254,11 @@ the absolute difference in RMSE as the statistic, a 5% significance level,
 and 3,000 permutations of group labels while keeping predictions paired
 with their true values.
 
-Pop tracks had RMSE **25.55** (222 tracks), and classical tracks had RMSE
-**17.06** (233 tracks). The observed absolute difference was **8.50
-points**, with permutation **p = 0.0003**. Under the exchangeability
+Pop tracks had RMSE **32.96** (222 tracks), and classical tracks had RMSE
+**18.82** (233 tracks). The observed absolute difference was **14.14
+points**. None of the 3,000 permutations was as extreme as the observed
+difference; the simulated p-value is 0 out of 3,000, which does not mean
+the true p-value is literally zero. Under the exchangeability
 assumption, we reject the null and find evidence that error differs between
 these two groups in this test set.
 
